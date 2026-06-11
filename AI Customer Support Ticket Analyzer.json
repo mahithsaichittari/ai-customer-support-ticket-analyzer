@@ -1,0 +1,350 @@
+{
+  "name": "AI Customer Support Ticket Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E",
+          "mode": "list",
+          "cachedResultName": "AI Customer Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 783915352,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E/edit#gid=783915352"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9c7d33dc-e3b3-42bf-9456-373116f3cf6b",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "rqaFIV8jSZnPpSsv",
+          "name": "Google Sheets Trigger account 3008"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support ticket analyzer.\n\nAnalyze the issue below and return ONLY valid JSON.\n\nIssue:\n{{ $json[\"Issue Description\"] }}\n\nCategories:\n- Billing\n- Technical\n- Account\n- General\n\nPriority Rules:\n- High = payment issues, account locked, service unavailable\n- Medium = login issues, feature problems\n- Low = general questions\n\nReturn this exact JSON format:\n\n{\n  \"category\": \"\",\n  \"priority\": \"\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "481acd4d-8782-4b4a-82af-5bffc544e490",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3843c99-442f-482d-99d6-f5acb6c809b7",
+              "name": "ticketId",
+              "value": "={{ 'TKT-' + Date.now() }}",
+              "type": "string"
+            },
+            {
+              "id": "191c6f13-6cd0-4e65-aba5-18ed0236f061",
+              "name": "status",
+              "value": "open",
+              "type": "string"
+            },
+            {
+              "id": "45d92a0e-fa3c-470b-ae44-a6b94d1704af",
+              "name": "name",
+              "value": "={{ $json[\"Full Name\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "a3e4f6c6-a4c8-40e1-8c86-8bb979a110da",
+              "name": "email",
+              "value": "={{ $json[\"Email Address\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "7f40d885-973a-4710-9667-9215009b6331",
+              "name": "issue",
+              "value": "={{ $json[\"Issue Description\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        0
+      ],
+      "id": "c4e3bf56-6825-49db-824b-40afc12ecf01",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E",
+          "mode": "list",
+          "cachedResultName": "AI Customer Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1eFMTBLhXO90dF1LyCfF4q4MzFjhTVdOgiiK8FOMqq3E/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ 'TKT-' + Date.now() }}",
+            "Name": "={{ $json[\"Full Name\"] }}",
+            "Email": "={{ $json[\"Email Address\"] }}",
+            "Issue Description": "={{ $json[\"Issue Description\"] }}",
+            "Created At": "={{ $now }}",
+            "Status": "Open",
+            "Priority": "={{ $json.priority }}",
+            "category": "={{ $json.category }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue Description",
+              "displayName": "Issue Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        0
+      ],
+      "id": "74bea41d-6678-4ec5-99d3-ba99553d28b6",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eASUnErNWZOo1KEX",
+          "name": "Google Sheets account 614"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=chittarimahithsai@gmail.com",
+        "subject": "=Support Ticket Received",
+        "message": "=Hello,\n\nA new support ticket was created.\n\nTicket ID: {{ $json[\"Ticket ID\"] }}\n\nStatus: {{ $json[\"Status\"] }}\n\nCreated At: {{ $json[\"Created At\"] }}\n\nRegards,\nAI Support System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        992,
+        0
+      ],
+      "id": "5c4ddb0e-e1bb-4dbd-a145-da12a91d8cca",
+      "name": "Send a message",
+      "webhookId": "4e212e49-68c5-4ed1-b735-b699c8be8e0e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "LVaM5o9KevrgtmZq",
+          "name": "Gmail account 2157"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        208
+      ],
+      "id": "f0b0312b-59e9-4c88-b50b-ed023b656241",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0DuiCQCYCSB0gJff",
+          "name": "Google Gemini(PaLM) Api account 7804"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f57c5a6c-e3c3-43f1-9a19-b865513a6682",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "id": "Qz5GqNxXO6dk7pkG",
+  "tags": []
+}
